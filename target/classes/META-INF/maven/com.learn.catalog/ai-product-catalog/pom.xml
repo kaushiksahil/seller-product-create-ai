@@ -1,0 +1,182 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0
+             https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <!-- ===== Spring Boot Parent BOM =====
+         Inherits dependency versions, plugin config, and sensible defaults.
+         Change 3.3.4 here to upgrade the whole stack in one shot. -->
+    <parent>
+        <groupId>org.springframework.boot</groupId>
+        <artifactId>spring-boot-starter-parent</artifactId>
+        <version>3.3.4</version>
+        <relativePath/>
+    </parent>
+
+    <groupId>com.learn.catalog</groupId>
+    <artifactId>ai-product-catalog</artifactId>
+    <version>0.0.1-SNAPSHOT</version>
+    <name>ai-product-catalog</name>
+    <description>
+        B2B AI-powered product catalog — learning project.
+        Stack: Spring Boot 3.3, MongoDB, Elasticsearch 8, Spring AI 1.0 (OpenAI).
+    </description>
+
+    <properties>
+        <!-- NOTE: Set to 17 to match the installed JDK.
+             Once JDK 21 is installed, change this back to 21. -->
+        <java.version>17</java.version>
+        <!-- Spring AI BOM version — GA release.
+             All spring-ai artifact versions are managed through this BOM. -->
+        <spring-ai.version>1.0.0</spring-ai.version>
+    </properties>
+
+    <!-- ===== Dependency Management =====
+         Import Spring AI BOM so individual spring-ai dependencies
+         don't need explicit version tags below. -->
+    <dependencyManagement>
+        <dependencies>
+            <dependency>
+                <groupId>org.springframework.ai</groupId>
+                <artifactId>spring-ai-bom</artifactId>
+                <version>${spring-ai.version}</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
+        </dependencies>
+    </dependencyManagement>
+
+    <dependencies>
+
+        <!-- ===== MongoDB =====
+             Spring Data MongoDB auto-configures MongoClient and
+             enables @Document mapping and MongoRepository. -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-data-mongodb</artifactId>
+        </dependency>
+
+        <!-- ===== Elasticsearch =====
+             Spring Data Elasticsearch auto-configures the REST client
+             and enables @Document mapping and ElasticsearchRepository. -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-data-elasticsearch</artifactId>
+        </dependency>
+
+        <!-- ===== Spring AI — OpenAI Starter =====
+             Provides auto-configuration for OpenAI ChatClient and
+             EmbeddingModel (text-embedding-3-small).
+             NOTE on artifact ID: Spring AI 1.0.0 GA renamed the starter from
+             the older "spring-ai-openai-spring-boot-starter" (used in milestones)
+             to "spring-ai-starter-model-openai" (new convention).
+             Version is pinned explicitly via the property as a safety net alongside
+             the BOM import, since the artifact originates from the Spring ecosystem. -->
+        <dependency>
+            <groupId>org.springframework.ai</groupId>
+            <artifactId>spring-ai-starter-model-openai</artifactId>
+            <version>${spring-ai.version}</version>
+        </dependency>
+
+        <!-- ===== Lombok =====
+             Compile-time annotation processor that generates getters,
+             setters, builders, constructors, etc.
+             optional=true excludes it from transitive dependencies. -->
+        <dependency>
+            <groupId>org.projectlombok</groupId>
+            <artifactId>lombok</artifactId>
+            <optional>true</optional>
+        </dependency>
+
+        <!-- ===== Web =====
+             Embeds Tomcat and enables @RestController, @RequestMapping,
+             ResponseEntity, etc. Required for the AI suggestion API. -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-web</artifactId>
+        </dependency>
+
+        <!-- ===== Validation =====
+             Enables Jakarta Bean Validation: @Valid on controller params,
+             @NotBlank/@NotNull on DTO fields.
+             Without this, @Valid annotations are silently ignored. -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-validation</artifactId>
+        </dependency>
+
+        <!-- ===== Test =====
+             JUnit 5, Mockito, and Spring Test utilities. -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-test</artifactId>
+            <scope>test</scope>
+        </dependency>
+
+    </dependencies>
+
+    <build>
+        <plugins>
+            <!-- ===== Compiler Plugin =====
+                 Explicitly configures Lombok as an annotation processor.
+                 Required with maven-compiler-plugin 3.13+ to ensure @Slf4j,
+                 @Data, @Builder, etc. generate code correctly. -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-compiler-plugin</artifactId>
+                <configuration>
+                    <annotationProcessorPaths>
+                        <path>
+                            <groupId>org.projectlombok</groupId>
+                            <artifactId>lombok</artifactId>
+                            <version>${lombok.version}</version>
+                        </path>
+                    </annotationProcessorPaths>
+                </configuration>
+            </plugin>
+
+            <plugin>
+                <groupId>org.springframework.boot</groupId>
+                <artifactId>spring-boot-maven-plugin</artifactId>
+                <configuration>
+                    <!-- Exclude Lombok from the packaged fat-jar — it's compile-only -->
+                    <excludes>
+                        <exclude>
+                            <groupId>org.projectlombok</groupId>
+                            <artifactId>lombok</artifactId>
+                        </exclude>
+                    </excludes>
+                </configuration>
+            </plugin>
+        </plugins>
+    </build>
+
+    <!-- ===== Repositories =====
+         Spring AI 1.0.0 GA is on Maven Central (the default repo).
+         The milestone repo is kept as a fallback for any milestone-only transitive deps.
+         NOTE: repo.spring.io/release now requires Broadcom authentication — do NOT add it. -->
+    <repositories>
+        <repository>
+            <id>spring-milestones</id>
+            <name>Spring Milestones</name>
+            <url>https://repo.spring.io/milestone</url>
+            <snapshots><enabled>false</enabled></snapshots>
+        </repository>
+        <repository>
+            <id>spring-snapshots</id>
+            <name>Spring Snapshots</name>
+            <url>https://repo.spring.io/snapshot</url>
+            <releases><enabled>false</enabled></releases>
+        </repository>
+    </repositories>
+    <pluginRepositories>
+        <pluginRepository>
+            <id>spring-milestones</id>
+            <url>https://repo.spring.io/milestone</url>
+            <snapshots><enabled>false</enabled></snapshots>
+        </pluginRepository>
+    </pluginRepositories>
+
+</project>

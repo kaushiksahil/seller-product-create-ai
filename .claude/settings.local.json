@@ -1,0 +1,24 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(mvn clean:*)",
+      "Read(//c/tools//**)",
+      "Read(//h/Software//**)",
+      "Read(//c/tools/**)",
+      "Read(//c/Program Files/Java//**)",
+      "Bash(java -version)",
+      "Read(//c/Program Files/**)",
+      "Read(//c/Program Files/Microsoft//**)",
+      "Bash(\"/c/Program Files/MongoDB/Server/6.0/bin/mongosh.exe\" --eval \"db.adminCommand\\({ping:1}\\)\" mongodb://localhost:27017/catalog_db)",
+      "Bash(\"/c/Program Files/MongoDB/Server/4.4/bin/mongo.exe\" --eval \"db.adminCommand\\({ping:1}\\); db.getMongo\\(\\).getDBNames\\(\\);\" mongodb://localhost:27017/catalog_db --quiet)",
+      "Bash(./mvnw clean:*)",
+      "Bash(cmd.exe /c \"cd /d \\\\\"H:\\\\ADS App\\\\shopper-ai\\\\ai-code\\\\\" && mvn clean compile -q 2>&1\")",
+      "Bash(cmd.exe /c \"cd /d \\\\\"H:\\\\ADS App\\\\shopper-ai\\\\ai-code\\\\\" && mvn clean compile 2>&1 | tail -30\")",
+      "Bash(cmd.exe //c \"mvn clean compile -q\")",
+      "Bash(cmd.exe //c \"cd /d \\\\\"H:\\\\ADS App\\\\shopper-ai\\\\ai-code\\\\\" && mvn -v\")",
+      "Bash(cmd.exe /c \"where mvn\")",
+      "Bash(cmd //c \"where mvn\")",
+      "Bash(cmd //c \"where mvn.cmd & where mvnw.cmd & dir \\\\\"C:\\\\\\\\Program Files\\\\\" 2>nul | findstr /i maven & dir \\\\\"C:\\\\\\\\Program Files \\(x86\\)\\\\\" 2>nul | findstr /i maven & dir \\\\\"C:\\\\\\\\tools\\\\\" 2>nul\")"
+    ]
+  }
+}

@@ -1,0 +1,69 @@
+spring:
+  application:
+    name: ai-product-catalog
+
+  # ===== MongoDB =====
+  # Spring Boot auto-configures MongoClient from this URI.
+  # Database "catalog_db" is created automatically on first write.
+  data:
+    mongodb:
+      uri: mongodb://localhost:27017/catalog_db
+
+    elasticsearch:
+      repositories:
+        enabled: true   # Enable Spring Data Elasticsearch repositories
+
+  # ===== Elasticsearch =====
+  # The REST client connects to this URI.
+  # For a secured cluster use: https://user:pass@localhost:9200
+  elasticsearch:
+    uris: http://localhost:9200
+
+  # ===== Spring AI / OpenAI =====
+  ai:
+    openai:
+      # IMPORTANT: Set this environment variable before running the app.
+      #   export OPENAI_API_KEY=sk-...
+      # Never hardcode the key here — this file is committed to git.
+      api-key: ${OPENAI_API_KEY}
+
+      # Chat model — used for future AI auto-fill / description generation features.
+      chat:
+        options:
+          model: gpt-4o
+          temperature: 0.3   # Low temperature = more factual, less creative responses
+
+      # Embedding model — used to generate vectors for semantic search.
+      embedding:
+        options:
+          # text-embedding-3-small is fast, cheap, and uses Matryoshka Representation
+          # Learning (MRL), which means its native 1536-dim output can be safely
+          # truncated to smaller sizes without major quality loss.
+          model: text-embedding-3-small
+
+          # We truncate to 1024 dims to save 33% storage vs. native 1536.
+          # OpenAI accepts this "dimensions" parameter and returns a 1024-element vector.
+          # MUST MATCH:
+          #   1. EMBEDDING_DIMS constant in ElasticsearchIndexInitializer.java
+          #   2. The dense_vector "dims" in the Elasticsearch index mapping
+          dimensions: 1024
+
+# ===== Bulk CSV suggest — async fan-out pool =====
+# Each CSV row fires 2-3 OpenAI calls. The pool below caps how many rows
+# are processed in parallel. Keep this below your OpenAI tier's RPM/TPM
+# ceiling. Start at 8; raise to 16 on higher tiers.
+bulk-suggest:
+  executor:
+    core-pool-size: 8
+    max-pool-size: 8
+    queue-capacity: 200
+    keep-alive-seconds: 60
+
+# ===== Logging =====
+logging:
+  level:
+    com.learn.catalog: DEBUG               # Our application code — verbose for learning
+    org.springframework.data.mongodb: INFO
+    org.springframework.data.elasticsearch: INFO
+    # Uncomment below to see raw Elasticsearch HTTP traffic (very verbose):
+    # tracer: TRACE
